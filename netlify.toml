@@ -1,0 +1,27 @@
+# Netlify configuration — free tier, no env vars or secrets required.
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  # esbuild bundles each function (and its node deps like rss-parser) for fast cold starts.
+  node_bundler = "esbuild"
+
+# The frontend always calls /api/* ; this maps it to the deployed functions.
+# Honored by both `netlify dev` locally and Netlify in production.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+# SPA fallback: every non-file, non-/api route serves the built index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[dev]
+  framework = "vite"
+  # `netlify dev` runs Vite + the functions together on one origin (default :8888).
+  targetPort = 5173
